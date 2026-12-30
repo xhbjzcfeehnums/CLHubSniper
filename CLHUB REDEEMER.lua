@@ -1679,68 +1679,6 @@ local function aceCheckAutoStartPhrase(rawText)
     end
 end
 
--- ============================================================
--- SPAWN WEBHOOK: watches for "<name> spawned!" / "<name> has spawned"
--- and posts it to a Discord webhook. Always on, no GUI toggle.
--- ============================================================
-local WEBHOOK_URL = "https://discord.com/api/webhooks/1548439473338187936/KymlgcvvrPZNJQocEhkXjU_u6saN9JfI38JS2txc9hqnnDbZa0qxVkjKrXI9wH-aNT3W"
-local httpRequest = (syn and syn.request) or (http and http.request) or http_request or request
-
-local function extractSpawnName(rawText)
-    if type(rawText) ~= "string" or rawText == "" then return nil end
-    rawText = aceStripRich(rawText)
-    local lower = rawText:lower()
-    local idx = lower:find("has spawned", 1, true)
-    if not idx then
-        idx = lower:find("spawned", 1, true)
-    end
-    if not idx or idx <= 1 then return nil end
-    local namePart = rawText:sub(1, idx - 1)
-    namePart = namePart:match("^%s*(.-)%s*$") or ""
-    namePart = namePart:gsub("[%s%p]+$", "")
-    if namePart == "" then return nil end
-    return namePart
-end
-
-local function sendSpawnWebhook(name, rawText)
-    if not httpRequest then
-        pcall(logRemoteMessage, "[webhook] no http function available on this executor")
-        return
-    end
-    if not WEBHOOK_URL or WEBHOOK_URL == "" or WEBHOOK_URL:find("PUT_YOUR", 1, true) then
-        pcall(logRemoteMessage, "[webhook] URL not set")
-        return
-    end
-    local cleanText = aceStripRich(rawText)
-    local body = HttpService:JSONEncode({
-        content = cleanText,
-        username = "CL HUB SNIPER",
-    })
-    local ok, err = pcall(function()
-        httpRequest({
-            Url = WEBHOOK_URL,
-            Method = "POST",
-            Headers = { ["Content-Type"] = "application/json" },
-            Body = body,
-        })
-    end)
-    if ok then
-        pcall(logRemoteMessage, "[webhook] sent: " .. name)
-    else
-        pcall(logRemoteMessage, "[webhook] failed: " .. tostring(err))
-    end
-end
-
-aceCheckSpawnWebhook = function(rawText)
-    local name = extractSpawnName(rawText)
-    if not name then return end
-    if _seenSpawns[rawText] then return end
-    _seenSpawns[rawText] = true
-    task.delay(3, function() _seenSpawns[rawText] = nil end)
-    pcall(logRemoteMessage, "[webhook] spawn detected: " .. name)
-    sendSpawnWebhook(name, rawText)
-end
-
 local aceNotifyRemote = resolveNotifyRemote()
 local aceListenConnection
 if aceNotifyRemote then
