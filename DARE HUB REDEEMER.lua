@@ -1119,7 +1119,7 @@ MinimizedDot.Parent = MinimizedBar
 addCorner(MinimizedDot, 6)
 addStroke(MinimizedDot, COLORS.White, 1, 0.75)
 
-makeLabel(MinimizedBar, "Title", "CL HUB SNIPER", UDim2.fromOffset(120, 18), UDim2.fromOffset(34, 11), 12, COLORS.White, Enum.Font.GothamBold)
+makeLabel(MinimizedBar, "Title", "DARE HUB SNIPER", UDim2.fromOffset(120, 18), UDim2.fromOffset(34, 11), 12, COLORS.White, Enum.Font.GothamBold)
 
 local UnminimizeButton = Instance.new("TextButton")
 UnminimizeButton.Name = "Unminimize"
